@@ -391,6 +391,8 @@ import static io.trino.type.DecimalSaturatedFloorCasts.INTEGER_TO_DECIMAL_SATURA
 import static io.trino.type.DecimalSaturatedFloorCasts.SMALLINT_TO_DECIMAL_SATURATED_FLOOR_CAST;
 import static io.trino.type.DecimalSaturatedFloorCasts.TINYINT_TO_DECIMAL_SATURATED_FLOOR_CAST;
 import static io.trino.type.DecimalToDecimalCasts.DECIMAL_TO_DECIMAL_CAST;
+import static io.trino.type.IntervalCasts.CHAR_TO_INTERVAL_DAY_TIME_CAST;
+import static io.trino.type.IntervalCasts.CHAR_TO_INTERVAL_YEAR_MONTH_CAST;
 import static io.trino.type.IntervalCasts.INTERVAL_DAY_TIME_TO_INTERVAL_DAY_TIME_CAST;
 import static io.trino.type.IntervalCasts.INTERVAL_DAY_TIME_TO_VARCHAR_CAST;
 import static io.trino.type.IntervalCasts.INTERVAL_YEAR_MONTH_TO_INTERVAL_YEAR_MONTH_CAST;
@@ -659,6 +661,7 @@ public final class SystemFunctionBundle
                 .functions(INTERVAL_DAY_TIME_TO_VARCHAR_CAST, INTERVAL_YEAR_MONTH_TO_VARCHAR_CAST)
                 .functions(INTERVAL_YEAR, INTERVAL_MONTH, INTERVAL_DAY, INTERVAL_DAY_OF_MONTH, INTERVAL_HOUR, INTERVAL_MINUTE, INTERVAL_SECOND, INTERVAL_MILLISECOND)
                 .functions(VARCHAR_TO_INTERVAL_DAY_TIME_CAST, VARCHAR_TO_INTERVAL_YEAR_MONTH_CAST)
+                .functions(CHAR_TO_INTERVAL_DAY_TIME_CAST, CHAR_TO_INTERVAL_YEAR_MONTH_CAST)
                 .functions(intervalNumericCasts())
                 .functions(intervalDayTimeOperators())
                 .functions(intervalYearMonthOperators())

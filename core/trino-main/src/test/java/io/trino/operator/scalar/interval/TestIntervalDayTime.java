@@ -276,6 +276,21 @@ public class TestIntervalDayTime
     }
 
     @Test
+    public void testCastFromChar()
+    {
+        assertThat(assertions.expression("CAST(CAST('2 10:45:32.123' AS CHAR(20)) AS INTERVAL DAY TO SECOND)"))
+                .isEqualTo(interval(2, 10, 45, 32, 123));
+
+        assertThat(assertions.expression("CAST(a AS INTERVAL HOUR TO MINUTE)")
+                .binding("a", "CAST('10:45' AS CHAR(5))"))
+                .isEqualTo(interval(0, 10, 45, 0, 0));
+
+        assertTrinoExceptionThrownBy(assertions.expression("CAST(CAST('340 00:00:00' AS CHAR(12)) AS INTERVAL DAY(2) TO SECOND)")::evaluate)
+                .hasErrorCode(NUMERIC_VALUE_OUT_OF_RANGE)
+                .hasMessageContaining("interval field overflow: 340 day does not fit a leading precision of 2");
+    }
+
+    @Test
     public void testCastToBigint()
     {
         assertThat(assertions.expression("CAST(INTERVAL '5' DAY AS BIGINT)")).isEqualTo(5L);

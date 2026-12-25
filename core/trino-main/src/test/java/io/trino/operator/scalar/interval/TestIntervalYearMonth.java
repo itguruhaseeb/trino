@@ -376,6 +376,21 @@ public class TestIntervalYearMonth
     }
 
     @Test
+    public void testCastFromChar()
+    {
+        assertThat(assertions.expression("CAST(CAST('124-30' AS CHAR(10)) AS INTERVAL YEAR(3) TO MONTH)"))
+                .isEqualTo(interval(124, 30));
+
+        assertThat(assertions.expression("CAST(a AS INTERVAL MONTH)")
+                .binding("a", "CAST('30' AS CHAR(2))"))
+                .isEqualTo(interval(0, 30));
+
+        assertTrinoExceptionThrownBy(assertions.expression("CAST(CAST('124-30' AS CHAR(6)) AS INTERVAL YEAR(2) TO MONTH)")::evaluate)
+                .hasErrorCode(NUMERIC_VALUE_OUT_OF_RANGE)
+                .hasMessageContaining("interval field overflow: 126 year does not fit a leading precision of 2");
+    }
+
+    @Test
     public void testCastToVarchar()
     {
         assertThat(assertions.expression("CAST(a AS varchar)")

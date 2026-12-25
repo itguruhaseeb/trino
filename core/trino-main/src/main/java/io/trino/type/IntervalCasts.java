@@ -138,6 +138,36 @@ public final class IntervalCasts
                     })))
             .build();
 
+    // char does not coerce to varchar when a cast is resolved, so the char casts are registered separately.
+    // Trailing pad spaces are not part of a char value, so the varchar parsing applies unchanged.
+    public static final SqlScalarFunction CHAR_TO_INTERVAL_DAY_TIME_CAST = new PolymorphicScalarFunctionBuilder(CAST, IntervalCasts.class)
+            .signature(Signature.builder()
+                    .argumentType(type("char", numericVariable("x")))
+                    .returnType(type(INTERVAL_DAY_TO_SECOND, numericVariable("start"), numericVariable("end"), numericVariable("precision"), numericVariable("fractional")))
+                    .build())
+            .deterministic(true)
+            .choice(choice -> choice.implementation(methodsGroup -> methodsGroup
+                    .methods("varcharToDayTime", "varcharToDayTimeLong")
+                    .withExtraParameters(context -> {
+                        IntervalDayTimeType type = (IntervalDayTimeType) context.getReturnType();
+                        return ImmutableList.of(type.getStartField(), type.getEndField(), (long) type.getLeadingPrecision(), (long) type.getFractionalPrecision());
+                    })))
+            .build();
+
+    public static final SqlScalarFunction CHAR_TO_INTERVAL_YEAR_MONTH_CAST = new PolymorphicScalarFunctionBuilder(CAST, IntervalCasts.class)
+            .signature(Signature.builder()
+                    .argumentType(type("char", numericVariable("x")))
+                    .returnType(type(INTERVAL_YEAR_TO_MONTH, numericVariable("start"), numericVariable("end"), numericVariable("precision")))
+                    .build())
+            .deterministic(true)
+            .choice(choice -> choice.implementation(methodsGroup -> methodsGroup
+                    .methods("varcharToYearMonth")
+                    .withExtraParameters(context -> {
+                        IntervalYearMonthType type = (IntervalYearMonthType) context.getReturnType();
+                        return ImmutableList.of(type.getStartField(), type.getEndField(), (long) type.getLeadingPrecision());
+                    })))
+            .build();
+
     // A cast to or from an exact numeric is defined only for an interval with a single field, so the casts are
     // registered against the concrete single-field interval types; a multi-field interval simply has no matching cast.
     public static SqlScalarFunction[] intervalNumericCasts()
